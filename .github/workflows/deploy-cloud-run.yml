@@ -1,0 +1,62 @@
+name: Deploy Cloud Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: "Google Cloud project id"
+        required: true
+      region:
+        description: "Cloud Run region"
+        required: true
+        default: "europe-west3"
+      service:
+        description: "Cloud Run service name"
+        required: true
+        default: "clinical-trial-intelligence-mcp"
+      repository:
+        description: "Artifact Registry repository"
+        required: true
+        default: "clinical-trial-intelligence"
+      image:
+        description: "Artifact image name"
+        required: true
+        default: "mcp-server"
+
+concurrency:
+  group: deploy-cloud-run
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+          REGION: ${{ inputs.region }}
+          SERVICE: ${{ inputs.service }}
+          REPOSITORY: ${{ inputs.repository }}
+          IMAGE: ${{ inputs.image }}
+          PUBMED_EMAIL: ${{ secrets.PUBMED_EMAIL }}
+          BIOMCP_MODE: ${{ vars.BIOMCP_MODE }}
+          BIOMCP_HTTP_URL: ${{ vars.BIOMCP_HTTP_URL }}
+          ENABLE_COUNTERFACTUALS: ${{ vars.ENABLE_COUNTERFACTUALS }}
+        run: |
+          chmod +x deploy_gcp.sh
+          export BIOMCP_MODE="${BIOMCP_MODE:-off}"
+          export ENABLE_COUNTERFACTUALS="${ENABLE_COUNTERFACTUALS:-true}"
+          ./deploy_gcp.sh

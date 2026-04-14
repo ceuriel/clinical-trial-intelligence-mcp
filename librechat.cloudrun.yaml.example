@@ -1,0 +1,13 @@
+mcpSettings:
+  allowedDomains:
+    - "YOUR_CLOUD_RUN_HOSTNAME"
+
+mcpServers:
+  clinical-trial-intelligence:
+    title: "Clinical Trial Intelligence"
+    description: "Public-data oncology trial intelligence and exploratory counterfactual analysis"
+    type: streamable-http
+    url: "https://YOUR_CLOUD_RUN_HOSTNAME/mcp"
+    timeout: 120000
+    serverInstructions: true
+    startup: true

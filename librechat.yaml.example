@@ -1,0 +1,13 @@
+mcpSettings:
+  allowedDomains:
+    - "clinical-trial-intelligence-mcp"
+
+mcpServers:
+  clinical-trial-intelligence:
+    title: "Clinical Trial Intelligence"
+    description: "Public-data oncology trial intelligence and exploratory counterfactual analysis"
+    type: streamable-http
+    url: "http://clinical-trial-intelligence-mcp:8080/mcp"
+    timeout: 120000
+    serverInstructions: true
+    startup: true

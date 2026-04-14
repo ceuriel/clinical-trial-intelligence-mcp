@@ -1,0 +1,45 @@
+name: Deploy Modal
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-modal
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Modal CLI
+        run: python -m pip install --upgrade pip modal
+
+      - name: Deploy to Modal
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          PUBMED_EMAIL: ${{ secrets.PUBMED_EMAIL }}
+          BIOMCP_MODE: ${{ vars.BIOMCP_MODE }}
+          BIOMCP_HTTP_URL: ${{ vars.BIOMCP_HTTP_URL }}
+          ENABLE_COUNTERFACTUALS: ${{ vars.ENABLE_COUNTERFACTUALS }}
+          LOG_LEVEL: ${{ vars.LOG_LEVEL }}
+          ALLOWED_HOSTS: ${{ vars.ALLOWED_HOSTS }}
+          ALLOWED_ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
+        run: |
+          test -n "$MODAL_TOKEN_ID"
+          test -n "$MODAL_TOKEN_SECRET"
+          export BIOMCP_MODE="${BIOMCP_MODE:-off}"
+          export ENABLE_COUNTERFACTUALS="${ENABLE_COUNTERFACTUALS:-true}"
+          export LOG_LEVEL="${LOG_LEVEL:-INFO}"
+          modal deploy modal_app.py

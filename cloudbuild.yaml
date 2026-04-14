@@ -1,0 +1,58 @@
+steps:
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "build",
+        "-t",
+        "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA",
+        "."
+      ]
+
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "push",
+        "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA"
+      ]
+
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: gcloud
+    args:
+      [
+        "run",
+        "deploy",
+        "${_SERVICE}",
+        "--image",
+        "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA",
+        "--region",
+        "${_REGION}",
+        "--platform",
+        "managed",
+        "--allow-unauthenticated",
+        "--port",
+        "8080",
+        "--cpu",
+        "${_CPU}",
+        "--memory",
+        "${_MEMORY}",
+        "--timeout",
+        "${_TIMEOUT}",
+        "--set-env-vars",
+        "HOST=0.0.0.0,PORT=8080,LOG_LEVEL=INFO,BIOMCP_MODE=${_BIOMCP_MODE},BIOMCP_HTTP_URL=${_BIOMCP_HTTP_URL},PUBMED_EMAIL=${_PUBMED_EMAIL},ENABLE_COUNTERFACTUALS=${_ENABLE_COUNTERFACTUALS}"
+      ]
+
+substitutions:
+  _REGION: europe-west3
+  _REPOSITORY: clinical-trial-intelligence
+  _IMAGE: mcp-server
+  _SERVICE: clinical-trial-intelligence-mcp
+  _CPU: "1"
+  _MEMORY: 1Gi
+  _TIMEOUT: 300
+  _BIOMCP_MODE: off
+  _BIOMCP_HTTP_URL: http://127.0.0.1:8080
+  _PUBMED_EMAIL: your-email@example.com
+  _ENABLE_COUNTERFACTUALS: "true"
+
+images:
+  - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA"

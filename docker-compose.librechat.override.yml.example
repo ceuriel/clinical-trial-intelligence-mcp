@@ -1,0 +1,19 @@
+services:
+  api:
+    volumes:
+      - ./librechat.yaml:/app/librechat.yaml
+    depends_on:
+      - clinical-trial-intelligence-mcp
+
+  clinical-trial-intelligence-mcp:
+    image: clinical-trial-intelligence-mcp:latest
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      LOG_LEVEL: INFO
+      BIOMCP_MODE: off
+      PUBMED_EMAIL: your-email@example.com
+      ENABLE_COUNTERFACTUALS: "true"
+    expose:
+      - "8080"
+    restart: unless-stopped

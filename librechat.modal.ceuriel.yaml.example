@@ -1,0 +1,94 @@
+mcpSettings:
+  allowedDomains:
+    - "ceuriel--clinical-trial-intelligence-mcp-web.modal.run"
+
+endpoints:
+  custom:
+    - name: "groq"
+      apiKey: "${GROQ_API_KEY}"
+      baseURL: "https://api.groq.com/openai/v1"
+      models:
+        default:
+          - "llama-3.1-8b-instant"
+        fetch: true
+      titleConvo: true
+      titleModel: "llama-3.1-8b-instant"
+      modelDisplayLabel: "Groq"
+
+    - name: "Mistral"
+      apiKey: "${MISTRAL_API_KEY}"
+      baseURL: "https://api.mistral.ai/v1"
+      models:
+        default:
+          - "mistral-small-latest"
+        fetch: true
+      titleConvo: true
+      titleModel: "mistral-small-latest"
+      modelDisplayLabel: "Mistral"
+      dropParams:
+        - "stop"
+        - "user"
+        - "frequency_penalty"
+        - "presence_penalty"
+
+    - name: "OpenRouter"
+      apiKey: "${OPENROUTER_KEY}"
+      baseURL: "https://openrouter.ai/api/v1"
+      headers:
+        x-librechat-body-parentmessageid: "{{LIBRECHAT_BODY_PARENTMESSAGEID}}"
+      models:
+        default:
+          - "openai/gpt-4o-mini"
+        fetch: true
+      titleConvo: true
+      titleModel: "openai/gpt-4o-mini"
+      dropParams:
+        - "stop"
+      modelDisplayLabel: "OpenRouter"
+
+    - name: "xai"
+      apiKey: "${XAI_API_KEY}"
+      baseURL: "https://api.x.ai/v1"
+      models:
+        default:
+          - "grok-beta"
+        fetch: true
+      titleConvo: true
+      titleMethod: "completion"
+      titleModel: "grok-beta"
+      summarize: false
+      summaryModel: "grok-beta"
+      modelDisplayLabel: "Grok"
+
+    - name: "Deepseek"
+      apiKey: "${DEEPSEEK_API_KEY}"
+      baseURL: "https://api.deepseek.com/v1"
+      models:
+        default:
+          - "deepseek-chat"
+        fetch: true
+      titleConvo: true
+      titleModel: "deepseek-chat"
+      modelDisplayLabel: "Deepseek"
+
+modelSpecs:
+  list:
+    - name: "openai-safe-10k"
+      label: "OpenAI Safe 10k"
+      description: "Default OpenAI preset with 10k input/context and 10k output token caps"
+      group: "openAI"
+      default: true
+      preset:
+        endpoint: "openAI"
+        maxContextTokens: 10000
+        max_tokens: 10000
+
+mcpServers:
+  clinical-trial-intelligence:
+    title: "Clinical Trial Intelligence"
+    description: "Public-data oncology trial intelligence and exploratory counterfactual analysis"
+    type: streamable-http
+    url: "https://ceuriel--clinical-trial-intelligence-mcp-web.modal.run/mcp"
+    timeout: 120000
+    serverInstructions: true
+    startup: true

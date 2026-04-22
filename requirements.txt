@@ -9,5 +9,5 @@ networkx>=3.3
 dowhy>=0.11
 scikit-learn>=1.5.0
 uvicorn>=0.30.0
-starlette>=0.38.0
+starlette>=1.0.0
 biomcp-cli>=0.6.0
